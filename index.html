@@ -1504,7 +1504,9 @@
     ctx.textAlign = "left";
     ctx.fillText("Dokumen Resmi Panitia CBT • Garda Scout Competition 2026", padX, y + footerH / 2);
     ctx.textAlign = "right";
-    ctx.fillText(`Waktu Kirim: ${p.waktuKirim || '-'} WIB`, W - padX, y + footerH / 2);
+    const jamMatch = String(p.waktuKirim || "").match(/(\d{2}:\d{2}:\d{2})/);
+const jamBersih = jamMatch ? jamMatch[1] : (p.waktuKirim || "-");
+ctx.fillText(`Waktu Kirim: ${jamBersih} WIB`, W - padX, y + footerH / 2);
 
     ctx.strokeStyle = "#241409";
     ctx.lineWidth = 4;
