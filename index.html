@@ -103,7 +103,7 @@
   <!-- BANNER OPERATOR JIKA AKTIF -->
   <div id="operatorBanner" class="hidden mx-4 mt-3 bg-[#3D2314] border border-amber-500/50 text-amber-200 px-3.5 py-2 rounded-2xl flex items-center justify-between shadow-sm">
     <span class="text-xs font-extrabold">🛠️ MODE OPERATOR AKTIF</span>
-    <button onclick="logoutOperator()" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-extrabold">Keluar</button>
+    <button onclick="logoutOperator()" class="text-[11px] bg-red-600 text-white px-3 py-1 rounded-lg font-extrabold active:scale-95">Keluar</button>
   </div>
 
   <!-- KONTEN UTAMA HP -->
@@ -345,12 +345,12 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 6. PANEL OPERATOR (TOKEN, WAKTU, KEAMANAN LAYAR, BUKA/TUTUP, RESET) -->
+    <!-- 6. PANEL OPERATOR / BERANDA OPERATOR (TOKEN, WAKTU, KEAMANAN, RESET) -->
     <!-- =================================================================== -->
     <section id="viewOperator" class="hidden space-y-4">
       <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-[#3D2314] space-y-4">
         <div>
-          <h3 class="text-sm font-extrabold text-[#241409]">🛠️ Pengaturan Ujian CBT</h3>
+          <h3 class="text-sm font-extrabold text-[#241409]">🛠️ Beranda Pengaturan CBT</h3>
           <p class="text-[11px] text-[#3D2314]/70">Atur token ruang, waktu, batas keluar layar & status ujian</p>
         </div>
 
@@ -447,11 +447,11 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR -->
+  <!-- BOTTOM NAVIGATION BAR (DINAMIS: MODE PESERTA VS MODE OPERATOR) -->
   <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-[#241409] text-white border-t border-amber-500/30 px-2 py-2 grid grid-cols-2 items-center z-40 rounded-t-2xl shadow-[0_-6px_25px_rgba(36,20,9,0.25)]">
-    <button onclick="switchMainView('UJIAN')" id="nav-UJIAN" class="flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl">
-      <span class="text-lg">📝</span>
-      <span class="text-[10px]">Ruang Ujian</span>
+    <button onclick="handlePrimaryNavClick()" id="nav-PRIMARY" class="flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl">
+      <span id="navPrimaryIcon" class="text-lg">📝</span>
+      <span id="navPrimaryLabel" class="text-[10px]">Ruang Ujian</span>
     </button>
     <button onclick="switchMainView('KLASEMEN')" id="nav-KLASEMEN" class="flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl">
       <span class="text-lg">🏆</span>
@@ -460,7 +460,7 @@
   </nav>
 </div>
 
-<!-- MODAL LOGIN OPERATOR -->
+<!-- MODAL LOGIN OPERATOR (DENGAN ICON MATA LIHAT PASSWORD) -->
 <div id="loginModal" class="fixed inset-0 bg-[#241409]/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
   <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-amber-300 space-y-4">
     <div class="text-center">
@@ -471,8 +471,21 @@
       <h3 class="text-base font-extrabold text-[#241409]">Login Operator</h3>
     </div>
     <div class="space-y-3">
-      <input type="text" id="loginUser" name="op_user_login" autocomplete="off" placeholder="Username" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-xs font-bold text-[#241409] focus:outline-none" />
-      <input type="password" id="loginPass" name="op_pass_login" autocomplete="new-password" placeholder="Password" onkeydown="if(event.key==='Enter') submitOperatorLogin()" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-xs font-bold text-[#241409] focus:outline-none" />
+      <input type="text" id="loginUser" name="op_user_login" autocomplete="off" placeholder="Username" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-xs font-bold text-[#241409] focus:outline-none focus:border-amber-500" />
+      <div class="relative">
+        <input type="password" id="loginPass" name="op_pass_login" autocomplete="new-password" placeholder="Password" onkeydown="if(event.key==='Enter') submitOperatorLogin()" class="w-full pl-4 pr-11 py-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-xs font-bold text-[#241409] focus:outline-none focus:border-amber-500" />
+        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Lihat Password" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-[#241409] p-1">
+          <!-- Ikon Mata Terbuka -->
+          <svg id="eyeIconOpen" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <!-- Ikon Mata Tertutup (Coret) -->
+          <svg id="eyeIconClosed" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+          </svg>
+        </button>
+      </div>
     </div>
     <p id="loginError" class="text-xs text-red-600 font-bold text-center hidden"></p>
     <div class="grid grid-cols-2 gap-2 pt-1">
@@ -562,8 +575,9 @@
     hasil: { SD: [], SMP: [] }
   };
 
-  let operatorToken = null;
-  let currentExamToken = "CCM2026";
+  // Sesi Operator persisten selama tab terbuka (anti-logout saat refresh)
+  let operatorToken = sessionStorage.getItem("cbt_op_token") || null;
+  let currentExamToken = sessionStorage.getItem("cbt_exam_token") || "CCM2026";
   let klasemenLevel = "SD";
 
   let examSession = {
@@ -588,9 +602,14 @@
   let currentPosterFilename = "Klasemen_CBT_GardaScout.png";
 
   window.addEventListener("DOMContentLoaded", () => {
-    // Bersihkan input agar bebas autofill browser
     document.getElementById("inputNamaPeserta").value = "";
     document.getElementById("inputTokenPeserta").value = "";
+
+    updateBottomNavRole();
+    if (operatorToken) {
+      document.getElementById("operatorBanner").classList.remove("hidden");
+      switchMainView("OPERATOR");
+    }
 
     fetchPublicState();
     setInterval(() => {
@@ -624,6 +643,29 @@
     } catch (e) {}
   }
 
+  // =========================================================================
+  // NAVIGASI DINAMIS: MODE PESERTA VS MODE OPERATOR
+  // =========================================================================
+  function updateBottomNavRole() {
+    const iconEl = document.getElementById("navPrimaryIcon");
+    const labelEl = document.getElementById("navPrimaryLabel");
+    if (operatorToken) {
+      iconEl.textContent = "🛠️";
+      labelEl.textContent = "Beranda";
+    } else {
+      iconEl.textContent = "📝";
+      labelEl.textContent = "Ruang Ujian";
+    }
+  }
+
+  function handlePrimaryNavClick() {
+    if (operatorToken) {
+      switchMainView("OPERATOR");
+    } else {
+      switchMainView("UJIAN");
+    }
+  }
+
   function hideAllMainViews() {
     ["viewSetupPeserta", "viewReadyScreen", "viewExamArena", "viewExamFinished", "viewKlasemen", "viewOperator"]
       .forEach(id => document.getElementById(id).classList.add("hidden"));
@@ -637,20 +679,22 @@
 
     hideAllMainViews();
     window.scrollTo({ top: 0, behavior: "instant" });
-    const navUjian = document.getElementById("nav-UJIAN");
+    const navPrimary = document.getElementById("nav-PRIMARY");
     const navKlasemen = document.getElementById("nav-KLASEMEN");
 
     if (viewName === "KLASEMEN") {
       document.getElementById("viewKlasemen").classList.remove("hidden");
       navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
-      navUjian.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+      navPrimary.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
       renderKlasemenTable();
     } else if (viewName === "OPERATOR" && operatorToken) {
       document.getElementById("viewOperator").classList.remove("hidden");
+      navPrimary.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
+      navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
       syncOperatorFormValues();
     } else {
       document.getElementById("viewSetupPeserta").classList.remove("hidden");
-      navUjian.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
+      navPrimary.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
       navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
     }
   }
@@ -844,7 +888,6 @@
     ansInput.classList.add("border-amber-400");
     document.getElementById("answerRequiredError").classList.add("hidden");
 
-    // Pastikan keyboard HP tidak otomatis muncul dan layar digulung ke paling atas
     ansInput.blur();
     window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -886,7 +929,6 @@
     const currentVal = ansInput.value.trim();
     const errReq = document.getElementById("answerRequiredError");
 
-    // Wajib isi setiap soal sebelum lanjut atau kirim
     if (!currentVal) {
       ansInput.classList.remove("border-amber-400");
       ansInput.classList.add("border-red-500");
@@ -1240,15 +1282,34 @@
   }
 
   // =========================================================================
-  // 5. OPERATOR AUTH, BUAT/ACAK TOKEN & PENGATURAN
+  // 5. OPERATOR AUTH, ICON MATA PASSWORD, BUAT/ACAK TOKEN & PENGATURAN
   // =========================================================================
+  function toggleLoginPasswordVisibility() {
+    const passInput = document.getElementById("loginPass");
+    const eyeOpen = document.getElementById("eyeIconOpen");
+    const eyeClosed = document.getElementById("eyeIconClosed");
+    if (passInput.type === "password") {
+      passInput.type = "text";
+      eyeOpen.classList.add("hidden");
+      eyeClosed.classList.remove("hidden");
+    } else {
+      passInput.type = "password";
+      eyeOpen.classList.remove("hidden");
+      eyeClosed.classList.add("hidden");
+    }
+  }
+
   function handleOperatorIconClick() {
     if (examSession.active) return;
     if (operatorToken) {
       switchMainView("OPERATOR");
     } else {
       document.getElementById("loginUser").value = "";
-      document.getElementById("loginPass").value = "";
+      const passInput = document.getElementById("loginPass");
+      passInput.value = "";
+      passInput.type = "password";
+      document.getElementById("eyeIconOpen").classList.remove("hidden");
+      document.getElementById("eyeIconClosed").classList.add("hidden");
       document.getElementById("loginModal").classList.remove("hidden");
     }
   }
@@ -1283,8 +1344,13 @@
       const json = await res.json();
       if (json.status === "ok") {
         operatorToken = json.token;
-        if (json.examToken) currentExamToken = json.examToken;
+        sessionStorage.setItem("cbt_op_token", operatorToken);
+        if (json.examToken) {
+          currentExamToken = json.examToken;
+          sessionStorage.setItem("cbt_exam_token", currentExamToken);
+        }
         closeLoginModal();
+        updateBottomNavRole();
         document.getElementById("operatorBanner").classList.remove("hidden");
         switchMainView("OPERATOR");
       } else {
@@ -1302,12 +1368,15 @@
 
   function logoutOperator() {
     operatorToken = null;
+    sessionStorage.removeItem("cbt_op_token");
+    sessionStorage.removeItem("cbt_exam_token");
     document.getElementById("operatorBanner").classList.add("hidden");
+    updateBottomNavRole();
     switchMainView("UJIAN");
   }
 
   function generateRandomExamToken() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Tanpa O/0/I/1 agar tidak tertukar
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let tok = "";
     for (let i = 0; i < 6; i++) {
       tok += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -1365,7 +1434,10 @@
       const json = await res.json();
       if (json.status === "ok") {
         appState = json.data;
-        if (json.examToken) currentExamToken = json.examToken;
+        if (json.examToken) {
+          currentExamToken = json.examToken;
+          sessionStorage.setItem("cbt_exam_token", currentExamToken);
+        }
         alert(`✅ Pengaturan berhasil disimpan!\nToken Ujian Aktif: ${currentExamToken}`);
       } else {
         alert(json.message);
