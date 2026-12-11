@@ -39,7 +39,7 @@
       background: var(--scout-cream);
       box-shadow: 0 0 40px rgba(36, 20, 9, 0.16);
       position: relative;
-      padding-bottom: 86px;
+      padding-bottom: 88px;
     }
     .scout-header {
       background: linear-gradient(145deg, #1C0F07 0%, #361E10 55%, #4A2916 100%);
@@ -311,7 +311,7 @@
       <div class="bg-red-50 border-2 border-red-500 rounded-2xl p-3 shadow-sm flex items-start gap-2.5">
         <span class="text-base leading-none mt-0.5 shrink-0">⚠️</span>
         <p class="text-[11px] font-extrabold text-red-800 leading-snug">
-          PERHATIAN: Perolehan nilai di atas adalah hasil sementara sistem CBT. Keputusan akhir yang sah ditetapkan oleh Dewan Juri / Korektor.
+          PERHATIAN: Perolehan nilai di bawah adalah hasil sementara sistem CBT. Keputusan akhir yang sah ditetapkan oleh Dewan Juri / Korektor.
         </p>
       </div>
 
@@ -355,7 +355,45 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 6. PANEL OPERATOR / BERANDA OPERATOR + KOREKSI MANUAL PER SOAL -->
+    <!-- 6. HALAMAN KHUSUS KOREKSI JAWABAN (DEWAN JURI / OPERATOR) -->
+    <!-- =================================================================== -->
+    <section id="viewKoreksi" class="hidden space-y-3.5">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-600/70 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#241409]">⚖️ Koreksi Jawaban (Dewan Juri)</h3>
+          <p class="text-[11px] text-[#3D2314]/75 mt-0.5">Pilih pangkalan yang telah selesai untuk memeriksa & mengedit status benar/salah per soal.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <select id="opKoreksiLevel" onchange="populateOpKoreksiSchools()" class="bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl px-2.5 py-3 text-xs font-extrabold text-[#241409] focus:outline-none">
+            <option value="SD">SD/MI</option>
+            <option value="SMP">SMP/MTs</option>
+          </select>
+          <select id="opKoreksiSchool" onchange="loadOperatorKoreksiList()" class="col-span-2 bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl px-3 py-3 text-xs font-extrabold text-[#241409] focus:outline-none">
+            <option value="">-- Pilih Pangkalan Selesai --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Status Loading / Kosong -->
+      <div id="opKoreksiStatusBox" class="hidden bg-white rounded-2xl p-6 text-center text-xs font-extrabold text-emerald-900 border border-emerald-200 shadow-xs"></div>
+
+      <!-- Daftar Penuh 30 Soal untuk Dikoreksi -->
+      <div id="opKoreksiWorkspace" class="hidden space-y-3">
+        <div class="sticky top-[68px] z-20 bg-[#241409] text-white rounded-2xl p-3 shadow-md border border-amber-400/50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="opKoreksiSchoolTitle" class="text-xs font-extrabold text-amber-400 truncate">SDN RENGED</div>
+            <div id="opKoreksiPesertaSub" class="text-[10px] text-amber-100/80 truncate">Perwakilan: -</div>
+          </div>
+          <span id="opKoreksiTotalBadge" class="bg-emerald-600 text-white px-3 py-1 rounded-xl text-xs font-extrabold shrink-0">Betul: 0 / 30</span>
+        </div>
+
+        <div id="opKoreksiQuestionsContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. PANEL BERANDA OPERATOR (PENGATURAN SISTEM & RESET) -->
     <!-- =================================================================== -->
     <section id="viewOperator" class="hidden space-y-4">
       <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-[#3D2314] space-y-4">
@@ -430,38 +468,6 @@
           💾 SIMPAN PENGATURAN
         </button>
 
-        <!-- =============================================================== -->
-        <!-- MENU KOREKSI JAWABAN MANUAL PER SOAL (DEWAN JURI / KOREKTOR) -->
-        <!-- =============================================================== -->
-        <div class="bg-emerald-50/70 p-3.5 rounded-2xl border-2 border-emerald-500/60 space-y-3">
-          <div>
-            <div class="text-xs font-extrabold text-emerald-950">⚖️ Koreksi Jawaban (Dewan Juri)</div>
-            <p class="text-[10px] text-emerald-900/75 mt-0.5">Pilih pangkalan untuk memeriksa & mengedit nilai benar/salah per soal.</p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-1.5">
-            <select id="opKoreksiLevel" onchange="populateOpKoreksiSchools()" class="bg-white border border-emerald-400 rounded-xl px-2 py-2.5 text-[11px] font-extrabold text-[#241409]">
-              <option value="SD">SD/MI</option>
-              <option value="SMP">SMP/MTs</option>
-            </select>
-            <select id="opKoreksiSchool" onchange="loadOperatorKoreksiList()" class="col-span-2 bg-white border border-emerald-400 rounded-xl px-2 py-2.5 text-[11px] font-extrabold text-[#241409]">
-              <option value="">-- Pilih Pangkalan Selesai --</option>
-            </select>
-          </div>
-
-          <!-- Area Daftar Soal untuk Dikoreksi -->
-          <div id="opKoreksiStatusBox" class="hidden text-center py-4 text-xs font-bold text-emerald-900"></div>
-
-          <div id="opKoreksiWorkspace" class="hidden space-y-2.5">
-            <div class="bg-white rounded-xl p-2.5 border border-emerald-300 flex items-center justify-between text-xs">
-              <span id="opKoreksiSchoolTitle" class="font-extrabold text-[#241409] truncate">SDN RENGED</span>
-              <span id="opKoreksiTotalBadge" class="bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg font-extrabold shrink-0">Betul: 0 / 30</span>
-            </div>
-
-            <div id="opKoreksiQuestionsContainer" class="space-y-2 max-h-[440px] overflow-y-auto pr-0.5"></div>
-          </div>
-        </div>
-
         <!-- Reset 1 Pangkalan -->
         <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-300 space-y-2">
           <div class="text-xs font-extrabold text-[#241409]">🔄 Izinkan Ulang 1 Pangkalan</div>
@@ -489,12 +495,19 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION BAR -->
+  <!-- BOTTOM NAVIGATION BAR (2 MENU UNTUK TAMU/PESERTA, 3 MENU UNTUK OPERATOR) -->
   <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-[#241409] text-white border-t border-amber-500/30 px-2 py-2 grid grid-cols-2 items-center z-40 rounded-t-2xl shadow-[0_-6px_25px_rgba(36,20,9,0.25)]">
     <button onclick="handlePrimaryNavClick()" id="nav-PRIMARY" class="flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl">
       <span id="navPrimaryIcon" class="text-lg">📝</span>
       <span id="navPrimaryLabel" class="text-[10px]">Ruang Ujian</span>
     </button>
+
+    <!-- Tombol Tengah Khusus Mode Operator -->
+    <button onclick="switchMainView('KOREKSI')" id="nav-KOREKSI" class="hidden flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl">
+      <span class="text-lg">⚖️</span>
+      <span class="text-[10px]">Koreksi Jawaban</span>
+    </button>
+
     <button onclick="switchMainView('KLASEMEN')" id="nav-KLASEMEN" class="flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl">
       <span class="text-lg">🏆</span>
       <span class="text-[10px]">Klasemen Real-Time</span>
@@ -731,28 +744,39 @@
       if (json.status === "ok") {
         appState = json.data;
         renderKlasemenTable();
-        if (operatorToken) syncOperatorFormValues();
+        if (operatorToken) {
+          syncOperatorFormValues();
+          populateOpKoreksiSchools();
+        }
       }
     } catch (e) {}
   }
 
   // =========================================================================
-  // NAVIGASI DINAMIS: MODE PESERTA VS MODE OPERATOR
+  // NAVIGASI DINAMIS: 2 MENU PESERTA VS 3 MENU OPERATOR
   // =========================================================================
   function updateOperatorUIState() {
+    const navBar = document.getElementById("bottomNav");
     const iconEl = document.getElementById("navPrimaryIcon");
     const labelEl = document.getElementById("navPrimaryLabel");
+    const navKoreksi = document.getElementById("nav-KOREKSI");
     const bannerEl = document.getElementById("operatorBanner");
     const hintEl = document.getElementById("operatorKlasemenHint");
 
     if (operatorToken) {
+      navBar.classList.remove("grid-cols-2");
+      navBar.classList.add("grid-cols-3");
       iconEl.textContent = "🛠️";
       labelEl.textContent = "Beranda";
+      navKoreksi.classList.remove("hidden");
       bannerEl.classList.remove("hidden");
       hintEl.classList.remove("hidden");
     } else {
+      navBar.classList.remove("grid-cols-3");
+      navBar.classList.add("grid-cols-2");
       iconEl.textContent = "📝";
       labelEl.textContent = "Ruang Ujian";
+      navKoreksi.classList.add("hidden");
       bannerEl.classList.add("hidden");
       hintEl.classList.add("hidden");
     }
@@ -767,35 +791,45 @@
   }
 
   function hideAllMainViews() {
-    ["viewSetupPeserta", "viewReadyScreen", "viewExamArena", "viewExamFinished", "viewKlasemen", "viewOperator"]
+    ["viewSetupPeserta", "viewReadyScreen", "viewExamArena", "viewExamFinished", "viewKlasemen", "viewKoreksi", "viewOperator"]
       .forEach(id => document.getElementById(id).classList.add("hidden"));
   }
 
   function switchMainView(viewName) {
     if (examSession.active && viewName !== "UJIAN") {
-      alert("Selesaikan dan kirim jawaban terlebih dahulu sebelum membuka klasemen!");
+      alert("Selesaikan dan kirim jawaban terlebih dahulu sebelum berpindah menu!");
       return;
     }
 
     hideAllMainViews();
     window.scrollTo({ top: 0, behavior: "instant" });
+
     const navPrimary = document.getElementById("nav-PRIMARY");
+    const navKoreksi = document.getElementById("nav-KOREKSI");
     const navKlasemen = document.getElementById("nav-KLASEMEN");
+
+    const activeCls = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
+    const inactiveCls = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+
+    navPrimary.className = inactiveCls;
+    navKoreksi.className = (operatorToken ? "" : "hidden ") + inactiveCls;
+    navKlasemen.className = inactiveCls;
 
     if (viewName === "KLASEMEN") {
       document.getElementById("viewKlasemen").classList.remove("hidden");
-      navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
-      navPrimary.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+      navKlasemen.className = activeCls;
       renderKlasemenTable();
+    } else if (viewName === "KOREKSI" && operatorToken) {
+      document.getElementById("viewKoreksi").classList.remove("hidden");
+      navKoreksi.className = activeCls;
+      populateOpKoreksiSchools();
     } else if (viewName === "OPERATOR" && operatorToken) {
       document.getElementById("viewOperator").classList.remove("hidden");
-      navPrimary.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
-      navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+      navPrimary.className = activeCls;
       syncOperatorFormValues();
     } else {
       document.getElementById("viewSetupPeserta").classList.remove("hidden");
-      navPrimary.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
-      navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+      navPrimary.className = activeCls;
     }
   }
 
@@ -1789,10 +1823,9 @@
     document.getElementById("opDurasiSMP").value = s.durasiSMP || 15;
     document.getElementById("opMaxLeave").value = String(s.maxLeave ?? 2);
     populateOpResetSchools();
-    populateOpKoreksiSchools();
   }
 
-  // --- KOREKSI MANUAL PER SOAL ---
+  // --- HALAMAN KHUSUS KOREKSI MANUAL PER SOAL ---
   function populateOpKoreksiSchools() {
     const lvl = document.getElementById("opKoreksiLevel").value;
     const sel = document.getElementById("opKoreksiSchool");
@@ -1802,7 +1835,9 @@
     if (!list.length) {
       sel.innerHTML = `<option value="">-- Belum ada pangkalan selesai --</option>`;
       document.getElementById("opKoreksiWorkspace").classList.add("hidden");
-      document.getElementById("opKoreksiStatusBox").classList.add("hidden");
+      const statusBox = document.getElementById("opKoreksiStatusBox");
+      statusBox.textContent = `Belum ada pangkalan tingkat ${lvl === 'SD' ? 'SD/MI' : 'SMP/MTs'} yang selesai mengerjakan.`;
+      statusBox.classList.remove("hidden");
       return;
     }
 
@@ -1811,6 +1846,11 @@
 
     if (currentSelected && list.some(s => String(s.noUrut) === String(currentSelected))) {
       sel.value = currentSelected;
+    } else {
+      document.getElementById("opKoreksiWorkspace").classList.add("hidden");
+      const statusBox = document.getElementById("opKoreksiStatusBox");
+      statusBox.textContent = "Silakan pilih nama pangkalan di atas untuk mulai mengoreksi jawaban.";
+      statusBox.classList.remove("hidden");
     }
   }
 
@@ -1824,7 +1864,8 @@
 
     if (!schoolNo) {
       workspace.classList.add("hidden");
-      statusBox.classList.add("hidden");
+      statusBox.textContent = "Silakan pilih nama pangkalan di atas untuk mulai mengoreksi jawaban.";
+      statusBox.classList.remove("hidden");
       return;
     }
 
@@ -1852,26 +1893,27 @@
   function renderOperatorKoreksiItems() {
     if (!koreksiData) return;
     const p = koreksiData.peserta;
-    document.getElementById("opKoreksiSchoolTitle").textContent = `${p.namaPangkalan} (${p.namaPeserta || '-'})`;
+    document.getElementById("opKoreksiSchoolTitle").textContent = p.namaPangkalan;
+    document.getElementById("opKoreksiPesertaSub").textContent = `Perwakilan: ${p.namaPeserta || '-'}`;
     document.getElementById("opKoreksiTotalBadge").textContent = `Betul: ${p.benar} / ${p.totalSoal}`;
 
     const container = document.getElementById("opKoreksiQuestionsContainer");
     container.innerHTML = koreksiData.items.map(it => {
       const isEditing = editingQuestionNo === it.no;
       return `
-        <div class="bg-white rounded-2xl p-3 border ${it.benar ? 'border-emerald-300' : 'border-red-300'} space-y-2 shadow-xs">
+        <div class="bg-white rounded-2xl p-3.5 border-2 ${it.benar ? 'border-emerald-300' : 'border-red-300'} space-y-2.5 shadow-xs">
           <div class="flex items-start justify-between gap-2">
-            <div class="text-[11px] font-extrabold text-[#241409] leading-snug">
-              <span class="inline-block bg-[#241409] text-amber-400 px-1.5 py-0.5 rounded mr-1">No.${it.no}</span>
+            <div class="text-xs font-extrabold text-[#241409] leading-snug">
+              <span class="inline-block bg-[#241409] text-amber-400 px-2 py-0.5 rounded-md mr-1">No.${it.no}</span>
               ${it.pertanyaan}
             </div>
             <button type="button" onclick="toggleEditKoreksiQuestion(${it.no})"
-              class="shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-400 text-[#241409] text-[10px] font-extrabold px-2.5 py-1 rounded-lg active:scale-95">
+              class="shrink-0 bg-amber-100 hover:bg-amber-200 border border-amber-400 text-[#241409] text-[11px] font-extrabold px-3 py-1.5 rounded-xl active:scale-95">
               ${isEditing ? 'Tutup' : '✏️ Edit'}
             </button>
           </div>
 
-          <div class="text-[10.5px] space-y-0.5 bg-[#FAF6F0] p-2 rounded-xl border border-amber-200/70">
+          <div class="text-[11px] space-y-1 bg-[#FAF6F0] p-2.5 rounded-xl border border-amber-200/80">
             <div class="text-[#3D2314]/80 font-bold">Kunci: <span class="text-amber-900 font-extrabold">${it.kunciJawaban}</span></div>
             <div class="font-extrabold ${it.benar ? 'text-emerald-700' : 'text-red-700'}">
               Jawaban: ${it.benar ? '✓' : '✗'} ${it.jawabanPeserta}
@@ -1879,13 +1921,13 @@
           </div>
 
           ${isEditing ? `
-            <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
               <button type="button" onclick="submitManualOverride(${it.no}, true)"
-                class="py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold shadow active:scale-95">
+                class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow active:scale-95">
                 ✅ Benar
               </button>
               <button type="button" onclick="submitManualOverride(${it.no}, false)"
-                class="py-2 rounded-xl bg-red-600 text-white text-[11px] font-extrabold shadow active:scale-95">
+                class="py-2.5 rounded-xl bg-red-600 text-white text-xs font-extrabold shadow active:scale-95">
                 ❌ Salah
               </button>
             </div>
@@ -1904,7 +1946,7 @@
     if (!koreksiData || !operatorToken) return;
     const p = koreksiData.peserta;
 
-    // Update optimis sementara menunggu server
+    // Update optimis sementara menunggu konfirmasi server
     const item = koreksiData.items.find(x => x.no === questionNo);
     if (item) item.benar = isCorrect;
     koreksiData.peserta.benar = koreksiData.items.filter(x => x.benar).length;
