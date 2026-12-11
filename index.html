@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CBT Cerdas Cermat - Garda Scout Competition 2026</title>
+  <link rel="icon" type="image/png" href="logo2.png" />
+  <link rel="apple-touch-icon" href="logo2.png" />
+  <meta name="theme-color" content="#241409" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --scout-dark: #241409;
+      --scout-brown: #3D2314;
+      --scout-gold: #F59E0B;
+      --scout-gold-light: #FBBF24;
+      --scout-cream: #FAF6F0;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #E7DFD3;
+      color: #241409;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    /* Kunci rasio layar HP agar nyaman di semua smartphone */
+    .phone-frame {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--scout-cream);
+      box-shadow: 0 0 40px rgba(36, 20, 9, 0.16);
+      position: relative;
+      padding-bottom: 86px;
+    }
+    .scout-header {
+      background: linear-gradient(145deg, #1C0F07 0%, #361E10 55%, #4A2916 100%);
+      border-bottom: 2px solid rgba(245, 158, 11, 0.4);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+    }
+    .logo-glow {
+      filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.3));
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .live-dot { animation: pulse-dot 1.6s infinite ease-in-out; }
+    @keyframes spin-once {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .spin-refresh { animation: spin-once 0.65s ease-in-out; }
+  </style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- TOP BAR KHUSUS HP -->
+  <header class="sticky top-0 z-30 scout-header text-white px-4 py-3 rounded-b-3xl shadow-lg">
+    <div class="flex items-center justify-between gap-2">
+      <!-- Kiri: Logo Garda + Judul -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-white p-1 flex items-center justify-center shadow border-2 border-amber-400 overflow-hidden shrink-0">
+          <img src="logo2.png" alt="Logo Garda" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-contain" />
+          <span class="hidden text-lg">⚜️</span>
+        </div>
+        <div class="truncate">
+          <h1 class="text-xs font-extrabold tracking-tight text-amber-400 leading-tight truncate">CBT CERDAS CERMAT</h1>
+          <p class="text-[10px] text-amber-100/85 font-semibold truncate">Garda Scout Competition 2026</p>
+        </div>
+      </div>
+
+      <!-- Kanan: Timer Ujian / Tombol Refresh + Ikon Operator -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="headerTimerBox" class="hidden px-2.5 py-1.5 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-200 text-xs font-extrabold tracking-wider">
+          ⏱️ <span id="headerTimerText">15:00</span>
+        </div>
+
+        <button onclick="manualRefresh()" id="btnRefreshTop" title="Perbarui Data" class="flex items-center gap-1 bg-white/10 active:scale-95 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold px-2.5 py-1.5 rounded-full">
+          <span id="refreshIcon" class="inline-block">🔄</span>
+          <span>Refresh</span>
+        </button>
+
+        <button onclick="handleOperatorIconClick()" title="Menu Operator" class="w-10 h-10 rounded-2xl bg-white/10 active:scale-95 border border-amber-400/40 p-1 flex items-center justify-center overflow-hidden shrink-0">
+          <img src="logo1.png" alt="Operator" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-contain" />
+          <span class="hidden text-base">🏕️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER OPERATOR JIKA AKTIF -->
+  <div id="operatorBanner" class="hidden mx-4 mt-3 bg-[#3D2314] border border-amber-500/50 text-amber-200 px-3.5 py-2 rounded-2xl flex items-center justify-between shadow-sm">
+    <span class="text-xs font-extrabold">🛠️ MODE OPERATOR AKTIF</span>
+    <button onclick="logoutOperator()" class="text-[11px] bg-red-600 text-white px-2.5 py-1 rounded-lg font-extrabold">Keluar</button>
+  </div>
+
+  <!-- KONTEN UTAMA HP -->
+  <main class="p-4 space-y-4">
+
+    <!-- =================================================================== -->
+    <!-- 1. TAMPILAN AWAL PESERTA (DROPDOWN JENJANG & NAMA PANGKALAN) -->
+    <!-- =================================================================== -->
+    <section id="viewSetupPeserta" class="space-y-4">
+      <div class="bg-gradient-to-b from-amber-100/90 via-white to-amber-50/80 rounded-3xl p-4 shadow-sm border border-amber-300/70 text-center">
+        <div class="w-28 h-28 mx-auto flex items-center justify-center">
+          <img src="logo1.png" alt="Garda Scout" onerror="this.parentElement.style.display='none'" class="w-full h-full object-contain logo-glow" />
+        </div>
+        <h2 class="text-sm font-extrabold text-[#241409] mt-1">BABAK PENYISIHAN CCM</h2>
+        <p class="text-[11px] font-semibold text-[#3D2314]/80 mt-0.5">30 Soal Isian Singkat • Akurasi & Kecepatan</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-amber-200/80 space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-[#241409] mb-1.5">1. Pilih Tingkat / Jenjang</label>
+          <select id="selectLevelPeserta" onchange="onParticipantLevelChange()" class="w-full bg-amber-50/80 border-2 border-amber-300 rounded-2xl px-3.5 py-3.5 text-xs font-extrabold text-[#241409] focus:outline-none focus:border-amber-600">
+            <option value="">-- Pilih Tingkat / Jenjang --</option>
+            <option value="SD">🎒 TINGKAT SD / MI</option>
+            <option value="SMP">🏕️ TINGKAT SMP / MTs</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-[#241409] mb-1.5">2. Pilih Nama Pangkalan</label>
+          <select id="selectSchoolPeserta" disabled class="w-full bg-amber-50/80 border-2 border-amber-300 rounded-2xl px-3.5 py-3.5 text-xs font-extrabold text-[#241409] focus:outline-none focus:border-amber-600 disabled:opacity-50">
+            <option value="">-- Pilih Jenjang Terlebih Dahulu --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-[#241409] mb-1.5">3. Nama Perwakilan / Regu</label>
+          <input type="text" id="inputNamaPeserta" placeholder="Ketik nama peserta / regu..." class="w-full bg-amber-50/80 border-2 border-amber-300 rounded-2xl px-3.5 py-3.5 text-xs font-bold text-[#241409] focus:outline-none focus:border-amber-600" />
+        </div>
+
+        <p id="setupError" class="text-xs text-red-600 font-bold text-center hidden"></p>
+
+        <button onclick="proceedToReadyScreen()" id="btnLanjutSetup" class="w-full py-4 rounded-2xl gold-gradient text-[#241409] text-sm font-extrabold shadow-md active:scale-95 transition">
+          LANJUT ›
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. HALAMAN TOMBOL BESAR "MULAI" -->
+    <!-- =================================================================== -->
+    <section id="viewReadyScreen" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-amber-400 text-center space-y-4">
+        <div class="inline-block bg-[#241409] text-amber-400 text-[10px] font-extrabold px-3 py-1 rounded-full">
+          KONFIRMASI PESERTA
+        </div>
+
+        <div>
+          <div id="readySchoolName" class="text-lg font-extrabold text-[#241409] leading-snug">SDN RENGED</div>
+          <div id="readyLevelSub" class="text-xs font-bold text-amber-700 mt-0.5">Tingkat SD/MI • No. Urut 1</div>
+          <div id="readyPersonSub" class="text-xs font-semibold text-[#3D2314]/80 mt-1">Perwakilan: -</div>
+        </div>
+
+        <div class="bg-[#FAF6F0] rounded-2xl p-3.5 border border-amber-200 text-left space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="font-semibold text-[#3D2314]/75">Jumlah Soal</span>
+            <span class="font-extrabold text-[#241409]">30 Soal Isian</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-semibold text-[#3D2314]/75">Alokasi Waktu</span>
+            <span id="readyDurationText" class="font-extrabold text-[#241409]">15 Menit</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-semibold text-[#3D2314]/75">Batas Keluar Layar</span>
+            <span id="readyLeaveLimitText" class="font-extrabold text-red-700">Maksimal 2 Kali</span>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-[11px] text-[#3D2314] text-left leading-relaxed">
+          <b>Aturan Pengerjaan:</b>
+          <ul class="list-disc pl-4 mt-1 space-y-0.5">
+            <li>Timer baru berjalan setelah tombol <b>MULAI</b> ditekan.</li>
+            <li>Jika waktu habis, timer tetap berjalan dengan tanda <b>minus (-)</b>.</li>
+            <li>Jangan keluar dari layar ujian saat mengerjakan.</li>
+          </ul>
+        </div>
+
+        <button onclick="startExamNow()" id="btnBigMulai" class="w-full py-5 rounded-2xl gold-gradient text-[#241409] text-xl font-extrabold tracking-wider shadow-xl active:scale-95 transition border-2 border-amber-300">
+          MULAI
+        </button>
+
+        <button onclick="backToSetup()" class="text-xs font-bold text-[#3D2314]/70 underline py-1">
+          ‹ Kembali ganti pangkalan
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. HALAMAN PENGERJAAN SOAL (1 LAYAR HP = 1 SOAL & JAWABAN) -->
+    <!-- =================================================================== -->
+    <section id="viewExamArena" class="hidden space-y-3.5">
+      <!-- Info Pangkalan & Nomor Soal -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-amber-200/80 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="examSchoolLabel" class="text-xs font-extrabold text-[#241409] truncate">SDN RENGED</div>
+          <div id="examLeaveCounter" class="text-[10px] font-bold text-[#3D2314]/75 mt-0.5">Keluar Layar: 0 / 2</div>
+        </div>
+        <div class="bg-[#241409] text-amber-400 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">
+          Soal <span id="examCurrentNo">1</span> / 30
+        </div>
+      </div>
+
+      <!-- Bar Progress -->
+      <div class="w-full bg-amber-200/70 h-2 rounded-full overflow-hidden">
+        <div id="examProgressBar" class="gold-gradient h-full transition-all duration-300" style="width: 3.33%"></div>
+      </div>
+
+      <!-- Kartu Soal & Kotak Isian -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-amber-200/80 space-y-4 min-h-[250px] flex flex-col justify-between">
+        <div>
+          <span class="inline-block bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full mb-2.5">
+            SOAL NOMOR <span id="questionBadgeNo">1</span>
+          </span>
+          <p id="questionText" class="text-[15px] font-extrabold text-[#241409] leading-relaxed">
+            Memuat pertanyaan...
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <label class="block text-xs font-extrabold text-[#3D2314]/80 mb-1.5">Jawaban Singkat:</label>
+          <input type="text" id="answerInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            oninput="saveCurrentAnswerLocal(this.value)"
+            onkeydown="if(event.key==='Enter') handleNextOrSubmit()"
+            placeholder="Ketik jawaban di sini..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-[#FAF6F0] border-2 border-amber-400 text-sm font-extrabold text-[#241409] focus:outline-none focus:border-[#241409]" />
+        </div>
+      </div>
+
+      <!-- Tombol Navigasi Bawah -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="prevQuestion()" id="btnPrevQuestion" class="py-4 rounded-2xl bg-white border border-amber-300 text-[#241409] text-xs font-extrabold shadow-sm disabled:opacity-40 active:scale-95 transition">
+          ‹ Sebelumnya
+        </button>
+        <button onclick="handleNextOrSubmit()" id="btnNextQuestion" class="py-4 rounded-2xl gold-gradient text-[#241409] text-xs font-extrabold shadow-md active:scale-95 transition">
+          Soal Berikutnya ›
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. HALAMAN SELESAI KIRIM JAWABAN -->
+    <!-- =================================================================== -->
+    <section id="viewExamFinished" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-400 text-center space-y-4">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-3xl">✅</div>
+        <div>
+          <h2 class="text-base font-extrabold text-[#241409]">JAWABAN TERKIRIM!</h2>
+          <p id="finishSchoolLabel" class="text-xs font-bold text-[#3D2314]/75 mt-1">SDN RENGED</p>
+        </div>
+
+        <div class="bg-[#FAF6F0] rounded-2xl p-4 border border-amber-200 space-y-2.5 text-xs">
+          <div class="flex justify-between">
+            <span class="font-semibold text-[#3D2314]/75">Jawaban Betul</span>
+            <span id="finishScoreText" class="font-extrabold text-emerald-700 text-sm">0 / 30</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-semibold text-[#3D2314]/75">Waktu Pengerjaan</span>
+            <span id="finishDurationText" class="font-extrabold text-[#241409]">0m 00d</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="font-semibold text-[#3D2314]/75">Keluar Layar</span>
+            <span id="finishLeaveText" class="font-extrabold text-[#241409]">0 Kali</span>
+          </div>
+        </div>
+
+        <button onclick="switchMainView('KLASEMEN')" class="w-full py-4 rounded-2xl gold-gradient text-[#241409] text-xs font-extrabold shadow-md active:scale-95 transition">
+          🏆 LIHAT KLASEMEN REAL-TIME
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. KLASEMEN REAL-TIME (TERPISAH SD/MI & SMP/MTs) -->
+    <!-- =================================================================== -->
+    <section id="viewKlasemen" class="hidden space-y-4">
+      <!-- Pilihan Jenjang Klasemen -->
+      <div class="bg-[#241409] p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 shadow-md">
+        <button id="btnKlasemenSD" onclick="setKlasemenLevel('SD')" class="py-2.5 rounded-xl text-xs font-extrabold gold-gradient text-[#241409] shadow">
+          🎒 KLASEMEN SD/MI
+        </button>
+        <button id="btnKlasemenSMP" onclick="setKlasemenLevel('SMP')" class="py-2.5 rounded-xl text-xs font-extrabold text-amber-100/80">
+          🏕️ KLASEMEN SMP/MTs
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-amber-200/80 overflow-hidden">
+        <div class="px-4 py-3 bg-[#241409] text-white flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-extrabold text-amber-400">KLASEMEN <span id="klasemenLevelBadge">SD/MI</span></h3>
+            <p class="text-[10px] text-amber-100/75">Betul Terbanyak • Waktu Tercepat</p>
+          </div>
+          <span class="flex items-center gap-1 text-[10px] font-extrabold text-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> LIVE
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-amber-50 text-[10px] font-extrabold text-[#3D2314] uppercase border-b border-amber-200">
+                <th class="py-2.5 pl-3 pr-1 text-center">#</th>
+                <th class="py-2.5 px-2">Pangkalan</th>
+                <th class="py-2.5 px-1.5 text-center">Betul</th>
+                <th class="py-2.5 px-1.5 text-center">Waktu</th>
+                <th class="py-2.5 pr-3 pl-1 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="klasemenTableBody" class="divide-y divide-amber-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <button onclick="generateKlasemenCanvasPoster()" class="w-full py-3.5 rounded-2xl bg-[#241409] text-amber-400 text-xs font-extrabold shadow-lg active:scale-95 transition flex items-center justify-center gap-2 border border-amber-500/40">
+        <span>📸</span>
+        <span>Simpan / Bagikan Foto Klasemen</span>
+      </button>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. PANEL OPERATOR (WAKTU, KEAMANAN LAYAR, BUKA/TUTUP, RESET) -->
+    <!-- =================================================================== -->
+    <section id="viewOperator" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-[#3D2314] space-y-4">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#241409]">🛠️ Pengaturan Ujian CBT</h3>
+          <p class="text-[11px] text-[#3D2314]/70">Atur waktu pengerjaan, batas keluar layar & status ujian</p>
+        </div>
+
+        <!-- Status Buka / Tutup -->
+        <div class="bg-[#FAF6F0] p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#241409]">🚦 Status Ujian Peserta</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-[#3D2314]/75 mb-1">Tingkat SD/MI</label>
+              <select id="opStatusSD" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2.5 text-xs font-extrabold">
+                <option value="BUKA">🟢 DIBUKA</option>
+                <option value="TUTUP">🔴 DITUTUP</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-[#3D2314]/75 mb-1">Tingkat SMP/MTs</label>
+              <select id="opStatusSMP" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2.5 text-xs font-extrabold">
+                <option value="BUKA">🟢 DIBUKA</option>
+                <option value="TUTUP">🔴 DITUTUP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Durasi Waktu -->
+        <div class="bg-[#FAF6F0] p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
+          <div class="text-xs font-extrabold text-[#241409]">⏱️ Pengaturan Waktu (Menit)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-[#3D2314]/75 mb-1">SD/MI (Menit)</label>
+              <input type="number" id="opDurasiSD" min="1" max="180" value="15" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2.5 text-xs font-extrabold text-center" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-[#3D2314]/75 mb-1">SMP/MTs (Menit)</label>
+              <input type="number" id="opDurasiSMP" min="1" max="180" value="15" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2.5 text-xs font-extrabold text-center" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Keamanan Meninggalkan Layar -->
+        <div class="bg-[#FAF6F0] p-3.5 rounded-2xl border border-amber-200 space-y-2">
+          <div class="text-xs font-extrabold text-[#241409]">🛡️ Batas Meninggalkan Layar</div>
+          <select id="opMaxLeave" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-3 text-xs font-extrabold text-[#241409]">
+            <option value="0">0 Kali (Langsung Kirim Jika Keluar Layar)</option>
+            <option value="1">Maksimal 1 Kali Peringatan</option>
+            <option value="2">Maksimal 2 Kali Peringatan</option>
+            <option value="3">Maksimal 3 Kali Peringatan</option>
+            <option value="-1">Tidak Dibatasi (Hanya Dicatat)</option>
+          </select>
+        </div>
+
+        <button onclick="saveOperatorSettings()" id="btnSaveOpSettings" class="w-full py-3.5 rounded-2xl gold-gradient text-[#241409] text-xs font-extrabold shadow-md active:scale-95 transition">
+          💾 SIMPAN PENGATURAN
+        </button>
+
+        <!-- Reset 1 Pangkalan -->
+        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-300 space-y-2">
+          <div class="text-xs font-extrabold text-[#241409]">🔄 Izinkan Ulang 1 Pangkalan</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="opResetLevel" onchange="populateOpResetSchools()" class="bg-white border border-amber-300 rounded-xl px-2 py-2.5 text-[11px] font-extrabold">
+              <option value="SD">SD/MI</option>
+              <option value="SMP">SMP/MTs</option>
+            </select>
+            <select id="opResetSchool" class="col-span-2 bg-white border border-amber-300 rounded-xl px-2 py-2.5 text-[11px] font-extrabold"></select>
+          </div>
+          <button onclick="resetOneParticipant()" class="w-full py-2.5 rounded-xl bg-[#241409] text-amber-400 text-[11px] font-extrabold">
+            Reset Pangkalan Ini
+          </button>
+        </div>
+
+        <!-- Reset Semua Simulasi -->
+        <div class="bg-red-50 p-3.5 rounded-2xl border border-red-200 space-y-2">
+          <div class="text-xs font-extrabold text-red-800">⚠️ Reset Semua Hasil Uji Coba</div>
+          <button onclick="openResetAllModal()" class="w-full py-2.5 rounded-xl bg-red-600 text-white text-xs font-extrabold">
+            🗑️ Reset Seluruh Hasil CBT
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (KHUSUS HP) -->
+  <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-[#241409] text-white border-t border-amber-500/30 px-2 py-2 grid grid-cols-2 items-center z-40 rounded-t-2xl shadow-[0_-6px_25px_rgba(36,20,9,0.25)]">
+    <button onclick="switchMainView('UJIAN')" id="nav-UJIAN" class="flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl">
+      <span class="text-lg">📝</span>
+      <span class="text-[10px]">Ruang Ujian</span>
+    </button>
+    <button onclick="switchMainView('KLASEMEN')" id="nav-KLASEMEN" class="flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl">
+      <span class="text-lg">🏆</span>
+      <span class="text-[10px]">Klasemen Real-Time</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL LOGIN OPERATOR -->
+<div id="loginModal" class="fixed inset-0 bg-[#241409]/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-amber-300 space-y-4">
+    <div class="text-center">
+      <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-2 p-1.5 border-2 border-amber-400 shadow">
+        <img src="logo2.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-contain" />
+        <span class="hidden text-2xl">⚜️</span>
+      </div>
+      <h3 class="text-base font-extrabold text-[#241409]">Login Operator</h3>
+    </div>
+    <div class="space-y-3">
+      <input type="text" id="loginUser" placeholder="Username" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-xs font-bold text-[#241409] focus:outline-none" />
+      <input type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter') submitOperatorLogin()" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border border-amber-200 text-xs font-bold text-[#241409] focus:outline-none" />
+    </div>
+    <p id="loginError" class="text-xs text-red-600 font-bold text-center hidden"></p>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button onclick="closeLoginModal()" class="py-3.5 rounded-2xl bg-stone-100 text-stone-700 text-xs font-extrabold">Batal</button>
+      <button onclick="submitOperatorLogin()" id="btnSubmitLogin" class="py-3.5 rounded-2xl gold-gradient text-[#241409] text-xs font-extrabold shadow-md">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERINGATAN MENINGGALKAN LAYAR -->
+<div id="leaveWarningModal" class="fixed inset-0 bg-red-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border-2 border-red-500 text-center space-y-4">
+    <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-3xl">⚠️</div>
+    <h3 class="text-base font-extrabold text-red-700">PERINGATAN LAYAR!</h3>
+    <p id="leaveWarningText" class="text-xs font-bold text-[#241409] leading-relaxed">
+      Anda terdeteksi meninggalkan layar ujian!
+    </p>
+    <button onclick="closeLeaveWarningModal()" class="w-full py-3.5 rounded-2xl bg-red-600 text-white text-xs font-extrabold shadow-md">
+      Lanjutkan Ujian
+    </button>
+  </div>
+</div>
+
+<!-- MODAL RESET SEMUA HASIL -->
+<div id="resetAllModal" class="fixed inset-0 bg-[#241409]/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border-2 border-red-400 space-y-4">
+    <h3 class="text-base font-extrabold text-red-700 text-center">Reset Semua Hasil CBT</h3>
+    <input type="password" id="resetPassInput" placeholder="Password reset (reset2026)" class="w-full px-4 py-3.5 rounded-2xl bg-red-50/50 border border-red-300 text-xs font-bold text-[#241409]" />
+    <p id="resetError" class="text-xs text-red-600 font-bold text-center hidden"></p>
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="document.getElementById('resetAllModal').classList.add('hidden')" class="py-3 rounded-2xl bg-stone-100 text-stone-700 text-xs font-extrabold">Batal</button>
+      <button onclick="submitResetAllResults()" id="btnSubmitReset" class="py-3 rounded-2xl bg-red-600 text-white text-xs font-extrabold">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRATINJAU POSTER KLASEMEN HD -->
+<div id="posterPreviewModal" class="fixed inset-0 bg-[#241409]/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm max-h-[92vh] rounded-3xl p-4 shadow-2xl border border-amber-400 flex flex-col space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-extrabold text-[#241409]">📸 Foto Klasemen HD</h3>
+        <p class="text-[10px] text-[#3D2314]/70">Siap unduh & bagikan ke WhatsApp</p>
+      </div>
+      <button onclick="document.getElementById('posterPreviewModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-stone-100 text-stone-800 font-extrabold text-sm">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto bg-stone-100 rounded-2xl p-2 border border-stone-200 flex justify-center">
+      <img id="posterPreviewImg" src="" alt="Preview Klasemen" class="w-full h-auto rounded-xl shadow" />
+    </div>
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button onclick="downloadPosterImage()" class="py-3 rounded-2xl bg-[#241409] text-amber-400 text-xs font-extrabold shadow">⬇️ Simpan Foto</button>
+      <button onclick="sharePosterToWA()" class="py-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow">📤 Share WA</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // URL WEB APP GOOGLE APPS SCRIPT AKTIF
+  const API_URL = "https://script.google.com/macros/s/AKfycbwVyjezbBGD0eljdYGPLejNZj1WK0VzsY7_CyjHvsYiA020vl7k0Bl-lRDa8BWzeHfAcg/exec";
+
+  const DEFAULT_SCHOOLS = {
+    SD: [
+      { noUrut: 1, namaPangkalan: "SDN RENGED" },
+      { noUrut: 2, namaPangkalan: "SDN CIBETOK 2" },
+      { noUrut: 3, namaPangkalan: "SDN BINUANG" },
+      { noUrut: 4, namaPangkalan: "SDN NAMBO" },
+      { noUrut: 5, namaPangkalan: "SDN KRESEK 2" },
+      { noUrut: 6, namaPangkalan: "SDN KEMUNING 3" },
+      { noUrut: 7, namaPangkalan: "MIS AL-KHAERIYAH KANDAWATI" },
+      { noUrut: 8, namaPangkalan: "SDN PASIRAMPO" },
+      { noUrut: 9, namaPangkalan: "SDN CIBETOK 1" },
+      { noUrut: 10, namaPangkalan: "SDN BUNAR 1" },
+      { noUrut: 11, namaPangkalan: "SDN KEMUNING 1" },
+      { noUrut: 12, namaPangkalan: "SDN GUNUNG KALER 1" }
+    ],
+    SMP: [
+      { noUrut: 1, namaPangkalan: "SMPN 1 MEKAR BARU" },
+      { noUrut: 2, namaPangkalan: "SMP AN-NABILAH" },
+      { noUrut: 3, namaPangkalan: "MTs RIYADUL HUDA ASSIDQI" },
+      { noUrut: 4, namaPangkalan: "SMP 2 GUNUNG KALER" },
+      { noUrut: 5, namaPangkalan: "MTs MANBAUSSALAM" },
+      { noUrut: 6, namaPangkalan: "SMPN 3 KRESEK" }
+    ]
+  };
+
+  let appState = {
+    settings: { statusSD: "BUKA", statusSMP: "BUKA", durasiSD: 15, durasiSMP: 15, maxLeave: 2 },
+    hasil: { SD: [], SMP: [] }
+  };
+
+  let operatorToken = null;
+  let klasemenLevel = "SD";
+
+  let examSession = {
+    active: false,
+    level: "",
+    schoolNo: 0,
+    schoolName: "",
+    namaPeserta: "",
+    questions: [],
+    answers: {},
+    currentIdx: 0,
+    durasiMenit: 15,
+    maxLeave: 2,
+    leaveCount: 0,
+    startTimeMs: 0,
+    timerInterval: null,
+    submitting: false
+  };
+
+  let currentPosterDataUrl = "";
+  let currentPosterBlob = null;
+  let currentPosterFilename = "Klasemen_CBT_GardaScout.png";
+
+  window.addEventListener("DOMContentLoaded", () => {
+    fetchPublicState();
+    setInterval(() => {
+      if (!examSession.active) fetchPublicState();
+    }, 10000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && examSession.active && !examSession.submitting) {
+        registerScreenLeave();
+      }
+    });
+  });
+
+  function manualRefresh() {
+    const icon = document.getElementById("refreshIcon");
+    icon.classList.remove("spin-refresh");
+    void icon.offsetWidth;
+    icon.classList.add("spin-refresh");
+    fetchPublicState();
+  }
+
+  async function fetchPublicState() {
+    try {
+      const res = await fetch(`${API_URL}?action=init&t=${Date.now()}`);
+      const json = await res.json();
+      if (json.status === "ok") {
+        appState = json.data;
+        renderKlasemenTable();
+        if (operatorToken) syncOperatorFormValues();
+      }
+    } catch (e) {}
+  }
+
+  function hideAllMainViews() {
+    ["viewSetupPeserta", "viewReadyScreen", "viewExamArena", "viewExamFinished", "viewKlasemen", "viewOperator"]
+      .forEach(id => document.getElementById(id).classList.add("hidden"));
+  }
+
+  function switchMainView(viewName) {
+    if (examSession.active && viewName !== "UJIAN") {
+      alert("Selesaikan dan kirim jawaban terlebih dahulu sebelum membuka klasemen!");
+      return;
+    }
+
+    hideAllMainViews();
+    const navUjian = document.getElementById("nav-UJIAN");
+    const navKlasemen = document.getElementById("nav-KLASEMEN");
+
+    if (viewName === "KLASEMEN") {
+      document.getElementById("viewKlasemen").classList.remove("hidden");
+      navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
+      navUjian.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+      renderKlasemenTable();
+    } else if (viewName === "OPERATOR" && operatorToken) {
+      document.getElementById("viewOperator").classList.remove("hidden");
+      syncOperatorFormValues();
+    } else {
+      document.getElementById("viewSetupPeserta").classList.remove("hidden");
+      navUjian.className = "flex flex-col items-center gap-0.5 text-amber-400 font-extrabold py-1 rounded-xl";
+      navKlasemen.className = "flex flex-col items-center gap-0.5 text-amber-100/50 font-semibold py-1 rounded-xl";
+    }
+  }
+
+  // =========================================================================
+  // 1. IDENTITAS PESERTA & HALAMAN MULAI
+  // =========================================================================
+  function onParticipantLevelChange() {
+    const lvl = document.getElementById("selectLevelPeserta").value;
+    const selSchool = document.getElementById("selectSchoolPeserta");
+    document.getElementById("setupError").classList.add("hidden");
+
+    if (!lvl) {
+      selSchool.innerHTML = `<option value="">-- Pilih Jenjang Terlebih Dahulu --</option>`;
+      selSchool.disabled = true;
+      return;
+    }
+
+    const list = (appState.hasil[lvl] && appState.hasil[lvl].length)
+      ? appState.hasil[lvl]
+      : DEFAULT_SCHOOLS[lvl].map(s => ({ ...s, status: "BELUM" }));
+
+    selSchool.disabled = false;
+    selSchool.innerHTML = `<option value="">-- Pilih Nama Pangkalan (${lvl === 'SD' ? 'SD/MI' : 'SMP/MTs'}) --</option>` +
+      list.map(s => {
+        const done = s.status === "SELESAI";
+        return `<option value="${s.noUrut}" ${done ? 'disabled' : ''}>${s.noUrut}. ${s.namaPangkalan} ${done ? '(Sudah Selesai)' : ''}</option>`;
+      }).join("");
+  }
+
+  async function proceedToReadyScreen() {
+    const lvl = document.getElementById("selectLevelPeserta").value;
+    const schoolNo = document.getElementById("selectSchoolPeserta").value;
+    const namaPeserta = document.getElementById("inputNamaPeserta").value.trim();
+    const errEl = document.getElementById("setupError");
+    const btn = document.getElementById("btnLanjutSetup");
+
+    if (!lvl || !schoolNo) {
+      errEl.textContent = "Pilih Tingkat/Jenjang dan Nama Pangkalan terlebih dahulu!";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    if (!namaPeserta) {
+      errEl.textContent = "Masukkan nama perwakilan / regu terlebih dahulu!";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "⏳ Menyiapkan Soal...";
+    errEl.classList.add("hidden");
+
+    try {
+      const res = await fetch(`${API_URL}?action=getQuestions&level=${lvl}&schoolNo=${schoolNo}&t=${Date.now()}`);
+      const json = await res.json();
+      if (json.status !== "ok") {
+        errEl.textContent = json.message || "Gagal memuat soal.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const schoolList = (appState.hasil[lvl] && appState.hasil[lvl].length) ? appState.hasil[lvl] : DEFAULT_SCHOOLS[lvl];
+      const foundSchool = schoolList.find(s => String(s.noUrut) === String(schoolNo));
+
+      examSession = {
+        active: false,
+        level: lvl,
+        schoolNo: Number(schoolNo),
+        schoolName: foundSchool ? foundSchool.namaPangkalan : `Pangkalan #${schoolNo}`,
+        namaPeserta: namaPeserta,
+        questions: json.questions,
+        answers: {},
+        currentIdx: 0,
+        durasiMenit: Number(json.durasiMenit || 15),
+        maxLeave: Number(json.maxLeave ?? 2),
+        leaveCount: 0,
+        startTimeMs: 0,
+        timerInterval: null,
+        submitting: false
+      };
+
+      document.getElementById("readySchoolName").textContent = examSession.schoolName;
+      document.getElementById("readyLevelSub").textContent = `Tingkat ${lvl === 'SD' ? 'SD/MI' : 'SMP/MTs'} • No. Urut ${examSession.schoolNo}`;
+      document.getElementById("readyPersonSub").textContent = `Perwakilan: ${examSession.namaPeserta}`;
+      document.getElementById("readyDurationText").textContent = `${examSession.durasiMenit} Menit`;
+      document.getElementById("readyLeaveLimitText").textContent = examSession.maxLeave < 0
+        ? "Tidak Dibatasi"
+        : (examSession.maxLeave === 0 ? "0 Kali (Dilarang Keluar)" : `Maksimal ${examSession.maxLeave} Kali`);
+
+      hideAllMainViews();
+      document.getElementById("viewReadyScreen").classList.remove("hidden");
+    } catch (e) {
+      errEl.textContent = "Gagal terhubung ke server. Periksa koneksi internet.";
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "LANJUT ›";
+    }
+  }
+
+  function backToSetup() {
+    hideAllMainViews();
+    document.getElementById("viewSetupPeserta").classList.remove("hidden");
+  }
+
+  // =========================================================================
+  // 2. MULAI UJIAN, TIMER MUNDUR -> MINUS (-), & 30 SOAL
+  // =========================================================================
+  function startExamNow() {
+    examSession.active = true;
+    examSession.startTimeMs = Date.now();
+    examSession.currentIdx = 0;
+    examSession.leaveCount = 0;
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "startAttempt",
+        level: examSession.level,
+        schoolNo: examSession.schoolNo,
+        namaPeserta: examSession.namaPeserta
+      })
+    }).catch(() => {});
+
+    document.getElementById("btnRefreshTop").classList.add("hidden");
+    document.getElementById("bottomNav").classList.add("hidden");
+
+    const timerBox = document.getElementById("headerTimerBox");
+    timerBox.classList.remove("hidden");
+    updateTimerDisplay();
+    examSession.timerInterval = setInterval(updateTimerDisplay, 500);
+
+    document.getElementById("examSchoolLabel").textContent = examSession.schoolName;
+    updateLeaveBadge();
+
+    hideAllMainViews();
+    document.getElementById("viewExamArena").classList.remove("hidden");
+    renderCurrentQuestion();
+  }
+
+  function formatSecondsMMSS(totalSec) {
+    const absSec = Math.abs(Math.floor(totalSec));
+    const m = Math.floor(absSec / 60).toString().padStart(2, "0");
+    const s = (absSec % 60).toString().padStart(2, "0");
+    return (totalSec < 0 ? "-" : "") + `${m}:${s}`;
+  }
+
+  function updateTimerDisplay() {
+    if (!examSession.active) return;
+    const elapsedSec = Math.floor((Date.now() - examSession.startTimeMs) / 1000);
+    const limitSec = examSession.durasiMenit * 60;
+    const remainingSec = limitSec - elapsedSec;
+
+    const timerBox = document.getElementById("headerTimerBox");
+    const timerText = document.getElementById("headerTimerText");
+    timerText.textContent = formatSecondsMMSS(remainingSec);
+
+    if (remainingSec < 0) {
+      timerBox.className = "px-2.5 py-1.5 rounded-full bg-red-600/35 border border-red-400 text-red-200 text-xs font-extrabold tracking-wider animate-pulse";
+    } else if (remainingSec <= 60) {
+      timerBox.className = "px-2.5 py-1.5 rounded-full bg-amber-500/30 border border-amber-300 text-amber-200 text-xs font-extrabold tracking-wider";
+    } else {
+      timerBox.className = "px-2.5 py-1.5 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-200 text-xs font-extrabold tracking-wider";
+    }
+  }
+
+  function renderCurrentQuestion() {
+    const idx = examSession.currentIdx;
+    const total = examSession.questions.length || 30;
+    const qObj = examSession.questions[idx] || { no: idx + 1, pertanyaan: "-" };
+
+    document.getElementById("examCurrentNo").textContent = qObj.no;
+    document.getElementById("questionBadgeNo").textContent = qObj.no;
+    document.getElementById("questionText").textContent = qObj.pertanyaan;
+
+    const pct = ((idx + 1) / total) * 100;
+    document.getElementById("examProgressBar").style.width = `${pct}%`;
+
+    const ansInput = document.getElementById("answerInput");
+    ansInput.value = examSession.answers[String(qObj.no)] || "";
+    setTimeout(() => ansInput.focus(), 50);
+
+    document.getElementById("btnPrevQuestion").disabled = idx === 0;
+
+    const btnNext = document.getElementById("btnNextQuestion");
+    if (idx === total - 1) {
+      btnNext.textContent = "✅ KIRIM JAWABAN";
+      btnNext.className = "py-4 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold shadow-md active:scale-95 transition";
+    } else {
+      btnNext.textContent = "Soal Berikutnya ›";
+      btnNext.className = "py-4 rounded-2xl gold-gradient text-[#241409] text-xs font-extrabold shadow-md active:scale-95 transition";
+    }
+  }
+
+  function saveCurrentAnswerLocal(val) {
+    const qObj = examSession.questions[examSession.currentIdx];
+    if (qObj) {
+      examSession.answers[String(qObj.no)] = val;
+    }
+  }
+
+  function prevQuestion() {
+    if (examSession.currentIdx > 0) {
+      examSession.currentIdx--;
+      renderCurrentQuestion();
+    }
+  }
+
+  function handleNextOrSubmit() {
+    const total = examSession.questions.length || 30;
+    if (examSession.currentIdx < total - 1) {
+      examSession.currentIdx++;
+      renderCurrentQuestion();
+    } else {
+      const answeredCount = Object.values(examSession.answers).filter(v => String(v).trim() !== "").length;
+      if (confirm(`Kirim seluruh jawaban sekarang?\n\nTerjawab: ${answeredCount} dari ${total} soal.\nJawaban tidak dapat diubah setelah dikirim.`)) {
+        submitFinalExam(false);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 3. KEAMANAN LAYAR & KIRIM JAWABAN
+  // =========================================================================
+  function updateLeaveBadge() {
+    const limitTxt = examSession.maxLeave < 0 ? "Bebas" : examSession.maxLeave;
+    document.getElementById("examLeaveCounter").textContent = `Keluar Layar: ${examSession.leaveCount} / ${limitTxt}`;
+  }
+
+  function registerScreenLeave() {
+    examSession.leaveCount++;
+    updateLeaveBadge();
+
+    if (examSession.maxLeave >= 0 && examSession.leaveCount > examSession.maxLeave) {
+      alert(`⚠️ Batas meninggalkan layar (${examSession.maxLeave} kali) telah terlampaui!\nJawaban otomatis dikirim sekarang.`);
+      submitFinalExam(true);
+    } else {
+      const sisa = examSession.maxLeave < 0 ? "tanpa batas" : `${examSession.maxLeave - examSession.leaveCount} kali lagi`;
+      document.getElementById("leaveWarningText").textContent =
+        `Anda meninggalkan layar ujian (${examSession.leaveCount}x)! Sisa toleransi: ${sisa}.`;
+      document.getElementById("leaveWarningModal").classList.remove("hidden");
+    }
+  }
+
+  function closeLeaveWarningModal() {
+    document.getElementById("leaveWarningModal").classList.add("hidden");
+  }
+
+  async function submitFinalExam(forcedBySecurity) {
+    if (examSession.submitting) return;
+    examSession.submitting = true;
+    clearInterval(examSession.timerInterval);
+
+    const durasiDetik = Math.max(1, Math.round((Date.now() - examSession.startTimeMs) / 1000));
+    const btnNext = document.getElementById("btnNextQuestion");
+    btnNext.disabled = true;
+    btnNext.textContent = "⏳ Mengirim...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "submitExam",
+          level: examSession.level,
+          schoolNo: examSession.schoolNo,
+          namaPeserta: examSession.namaPeserta,
+          answers: examSession.answers,
+          durasiDetik: durasiDetik,
+          keluarLayar: examSession.leaveCount
+        })
+      });
+      const json = await res.json();
+      if (json.status === "ok") {
+        appState = json.data;
+        examSession.active = false;
+
+        document.getElementById("headerTimerBox").classList.add("hidden");
+        document.getElementById("btnRefreshTop").classList.remove("hidden");
+        document.getElementById("bottomNav").classList.remove("hidden");
+
+        document.getElementById("finishSchoolLabel").textContent = `${examSession.schoolName} (${examSession.namaPeserta})`;
+        document.getElementById("finishScoreText").textContent = `${json.result.benar} / ${json.result.totalSoal} Soal`;
+        document.getElementById("finishDurationText").textContent = formatDurationReadable(json.result.durasiDetik);
+        document.getElementById("finishLeaveText").textContent = `${json.result.keluarLayar} Kali`;
+
+        hideAllMainViews();
+        document.getElementById("viewExamFinished").classList.remove("hidden");
+        onParticipantLevelChange();
+      } else {
+        alert("Gagal mengirim: " + json.message);
+        examSession.submitting = false;
+      }
+    } catch (e) {
+      alert("Koneksi terputus saat mengirim. Ketuk Kirim Jawaban sekali lagi!");
+      examSession.submitting = false;
+      btnNext.disabled = false;
+      btnNext.textContent = "✅ KIRIM JAWABAN";
+    }
+  }
+
+  function formatDurationReadable(sec) {
+    if (!sec || sec <= 0) return "-";
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}m ${s.toString().padStart(2, "0")}d`;
+  }
+
+  // =========================================================================
+  // 4. KLASEMEN REAL-TIME & GENERATOR FOTO CANVAS HD
+  // =========================================================================
+  function setKlasemenLevel(lvl) {
+    klasemenLevel = lvl;
+    const bSD = document.getElementById("btnKlasemenSD");
+    const bSMP = document.getElementById("btnKlasemenSMP");
+    if (lvl === "SD") {
+      bSD.className = "py-2.5 rounded-xl text-xs font-extrabold gold-gradient text-[#241409] shadow";
+      bSMP.className = "py-2.5 rounded-xl text-xs font-extrabold text-amber-100/80";
+    } else {
+      bSMP.className = "py-2.5 rounded-xl text-xs font-extrabold gold-gradient text-[#241409] shadow";
+      bSD.className = "py-2.5 rounded-xl text-xs font-extrabold text-amber-100/80";
+    }
+    document.getElementById("klasemenLevelBadge").textContent = lvl === "SD" ? "SD/MI" : "SMP/MTs";
+    renderKlasemenTable();
+  }
+
+  function getSortedKlasemen(lvl) {
+    const rawList = (appState.hasil[lvl] && appState.hasil[lvl].length)
+      ? [...appState.hasil[lvl]]
+      : DEFAULT_SCHOOLS[lvl].map(s => ({
+          level: lvl,
+          noUrut: s.noUrut,
+          namaPangkalan: s.namaPangkalan,
+          namaPeserta: "",
+          status: "BELUM",
+          benar: 0,
+          totalSoal: 30,
+          durasiDetik: 0,
+          keluarLayar: 0
+        }));
+
+    rawList.sort((a, b) => {
+      const aDone = a.status === "SELESAI" ? 1 : 0;
+      const bDone = b.status === "SELESAI" ? 1 : 0;
+      if (bDone !== aDone) return bDone - aDone;
+      if (bDone === 1 && aDone === 1) {
+        if (b.benar !== a.benar) return b.benar - a.benar;
+        return a.durasiDetik - b.durasiDetik;
+      }
+      return a.noUrut - b.noUrut;
+    });
+
+    return rawList;
+  }
+
+  function renderKlasemenTable() {
+    const list = getSortedKlasemen(klasemenLevel);
+    const tbody = document.getElementById("klasemenTableBody");
+
+    tbody.innerHTML = list.map((row, idx) => {
+      const isDone = row.status === "SELESAI";
+      const rankTxt = isDone ? (idx + 1) : "-";
+      const statusBadge = isDone
+        ? `<span class="text-[10px] font-extrabold text-emerald-700">Selesai</span>`
+        : (row.status === "MENGERJAKAN"
+            ? `<span class="text-[10px] font-extrabold text-amber-700">Proses</span>`
+            : `<span class="text-[10px] font-semibold text-stone-400">Belum</span>`);
+
+      return `
+        <tr class="${isDone && idx < 3 ? 'bg-amber-50/70' : ''}">
+          <td class="py-2.5 pl-3 pr-1 text-center font-extrabold text-[#3D2314]">${rankTxt}</td>
+          <td class="py-2.5 px-2">
+            <div class="font-extrabold text-[#241409]">${row.namaPangkalan}</div>
+            ${row.namaPeserta ? `<div class="text-[10px] text-[#3D2314]/65">${row.namaPeserta}</div>` : ''}
+          </td>
+          <td class="py-2.5 px-1.5 text-center font-extrabold text-sm ${isDone ? 'text-amber-700' : 'text-stone-300'}">${isDone ? row.benar : '-'}</td>
+          <td class="py-2.5 px-1.5 text-center font-bold text-[11px] text-[#3D2314]">${isDone ? formatDurationReadable(row.durasiDetik) : '-'}</td>
+          <td class="py-2.5 pr-3 pl-1 text-center">${statusBadge}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function loadCanvasImg(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function generateKlasemenCanvasPoster() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [logo1, logo2] = await Promise.all([loadCanvasImg("logo1.png"), loadCanvasImg("logo2.png")]);
+
+    const list = getSortedKlasemen(klasemenLevel);
+    const lvlLabel = klasemenLevel === "SD" ? "Tingkat SD/MI" : "Tingkat SMP/MTs";
+    const now = new Date();
+    const waktuCetak = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
+
+    const W = 760;
+    const padX = 26;
+    const headerH = 104;
+    const tHeadH = 38;
+    const rowH = 36;
+    const footerH = 44;
+    const H = headerH + 20 + tHeadH + (list.length * rowH) + 20 + footerH;
+
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
+
+    const grad = ctx.createLinearGradient(0, 0, W, headerH);
+    grad.addColorStop(0, "#1C0F07");
+    grad.addColorStop(1, "#3D2314");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, headerH);
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(0, headerH - 4, W, 4);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(56, 50, 30, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#FBBF24";
+    ctx.stroke();
+    ctx.clip();
+    if (logo2) ctx.drawImage(logo2, 31, 25, 50, 50);
+    ctx.restore();
+
+    if (logo1) ctx.drawImage(logo1, W - 88, 19, 62, 62);
+
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillStyle = "#FBBF24";
+    ctx.fillText("KLASEMEN CERDAS CERMAT — GARDA SCOUT 2026", 102, 39);
+
+    ctx.font = "600 13px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillStyle = "#FEF3C7";
+    ctx.fillText(`${lvlLabel} • YPI EL-Syarief, 12 Desember 2026`, 102, 65);
+
+    let y = headerH + 20;
+    const cols = [
+      { label: "#", w: 50, align: "center" },
+      { label: "NAMA PANGKALAN", w: 348, align: "left" },
+      { label: "BETUL", w: 95, align: "center" },
+      { label: "WAKTU", w: 110, align: "center" },
+      { label: "STATUS", w: 105, align: "center" }
+    ];
+
+    let cx = padX;
+    cols.forEach(c => {
+      ctx.fillStyle = "#241409";
+      ctx.fillRect(cx, y, c.w, tHeadH);
+      ctx.strokeStyle = "#3D2314";
+      ctx.strokeRect(cx + 0.5, y + 0.5, c.w - 1, tHeadH - 1);
+
+      ctx.font = "800 11.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = "#FBBF24";
+      ctx.textAlign = c.align;
+      ctx.fillText(c.label, c.align === "center" ? cx + c.w / 2 : cx + 12, y + tHeadH / 2);
+      cx += c.w;
+    });
+    y += tHeadH;
+
+    list.forEach((row, idx) => {
+      const isDone = row.status === "SELESAI";
+      const bg = idx % 2 === 0 ? "#FFFFFF" : "#FAF6F0";
+      const vals = [
+        { txt: isDone ? String(idx + 1) : "-", color: "#241409", font: "800 13px 'Plus Jakarta Sans', sans-serif" },
+        { txt: row.namaPangkalan, color: "#241409", font: "800 13px 'Plus Jakarta Sans', sans-serif" },
+        { txt: isDone ? `${row.benar} / 30` : "-", color: isDone ? "#B45309" : "#9CA3AF", font: "800 13px 'Plus Jakarta Sans', sans-serif" },
+        { txt: isDone ? formatDurationReadable(row.durasiDetik) : "-", color: "#3D2314", font: "700 12.5px 'Plus Jakarta Sans', sans-serif" },
+        { txt: isDone ? "Selesai" : (row.status === "MENGERJAKAN" ? "Mengerjakan" : "Belum"), color: isDone ? "#047857" : "#6B7280", font: "700 12px 'Plus Jakarta Sans', sans-serif" }
+      ];
+
+      cx = padX;
+      cols.forEach((c, ci) => {
+        ctx.fillStyle = bg;
+        ctx.fillRect(cx, y, c.w, rowH);
+        ctx.strokeStyle = "#E7DEC8";
+        ctx.strokeRect(cx + 0.5, y + 0.5, c.w - 1, rowH - 1);
+
+        ctx.font = vals[ci].font;
+        ctx.fillStyle = vals[ci].color;
+        ctx.textAlign = c.align;
+        ctx.fillText(vals[ci].txt, c.align === "center" ? cx + c.w / 2 : cx + 12, y + rowH / 2, c.w - 20);
+        cx += c.w;
+      });
+      y += rowH;
+    });
+
+    y += 20;
+    ctx.fillStyle = "#FAF6F0";
+    ctx.fillRect(0, y, W, footerH);
+    ctx.fillStyle = "#E7DEC8";
+    ctx.fillRect(0, y, W, 2);
+    ctx.font = "700 11.5px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillStyle = "#5C4636";
+    ctx.textAlign = "left";
+    ctx.fillText("Prioritas Ranking: Jawaban Betul Terbanyak • Waktu Tercepat", 26, y + footerH / 2);
+    ctx.textAlign = "right";
+    ctx.fillText(`Dicetak: 12 Desember 2026 • ${waktuCetak}`, W - 26, y + footerH / 2);
+
+    ctx.strokeStyle = "#241409";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    currentPosterFilename = `Klasemen_CBT_${klasemenLevel}_GardaScout2026.png`;
+    currentPosterDataUrl = canvas.toDataURL("image/png");
+    document.getElementById("posterPreviewImg").src = currentPosterDataUrl;
+    canvas.toBlob((b) => { currentPosterBlob = b; }, "image/png");
+    document.getElementById("posterPreviewModal").classList.remove("hidden");
+  }
+
+  function downloadPosterImage() {
+    if (!currentPosterDataUrl) return;
+    const a = document.createElement("a");
+    a.href = currentPosterDataUrl;
+    a.download = currentPosterFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  async function sharePosterToWA() {
+    if (!currentPosterBlob) {
+      downloadPosterImage();
+      return;
+    }
+    const file = new File([currentPosterBlob], currentPosterFilename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "Klasemen CBT Garda Scout 2026" });
+      } catch (e) {}
+    } else {
+      downloadPosterImage();
+      alert("Gambar klasemen telah disimpan ke galeri HP. Silakan kirim ke WhatsApp!");
+    }
+  }
+
+  // =========================================================================
+  // 5. OPERATOR AUTH & PENGATURAN
+  // =========================================================================
+  function handleOperatorIconClick() {
+    if (examSession.active) return;
+    if (operatorToken) {
+      switchMainView("OPERATOR");
+    } else {
+      document.getElementById("loginModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("loginUser").focus(), 100);
+    }
+  }
+
+  function closeLoginModal() {
+    document.getElementById("loginModal").classList.add("hidden");
+    document.getElementById("loginError").classList.add("hidden");
+  }
+
+  async function submitOperatorLogin() {
+    const username = document.getElementById("loginUser").value.trim();
+    const password = document.getElementById("loginPass").value.trim();
+    const errEl = document.getElementById("loginError");
+    const btn = document.getElementById("btnSubmitLogin");
+
+    if (!username || !password) {
+      errEl.textContent = "Masukkan username dan password!";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Memeriksa...";
+    errEl.classList.add("hidden");
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "login", username, password })
+      });
+      const json = await res.json();
+      if (json.status === "ok") {
+        operatorToken = json.token;
+        closeLoginModal();
+        document.getElementById("operatorBanner").classList.remove("hidden");
+        switchMainView("OPERATOR");
+      } else {
+        errEl.textContent = json.message;
+        errEl.classList.remove("hidden");
+      }
+    } catch (e) {
+      errEl.textContent = "Gagal terhubung ke server.";
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Masuk";
+    }
+  }
+
+  function logoutOperator() {
+    operatorToken = null;
+    document.getElementById("operatorBanner").classList.add("hidden");
+    switchMainView("UJIAN");
+  }
+
+  function syncOperatorFormValues() {
+    const s = appState.settings;
+    document.getElementById("opStatusSD").value = s.statusSD || "BUKA";
+    document.getElementById("opStatusSMP").value = s.statusSMP || "BUKA";
+    document.getElementById("opDurasiSD").value = s.durasiSD || 15;
+    document.getElementById("opDurasiSMP").value = s.durasiSMP || 15;
+    document.getElementById("opMaxLeave").value = String(s.maxLeave ?? 2);
+    populateOpResetSchools();
+  }
+
+  function populateOpResetSchools() {
+    const lvl = document.getElementById("opResetLevel").value;
+    const list = (appState.hasil[lvl] && appState.hasil[lvl].length) ? appState.hasil[lvl] : DEFAULT_SCHOOLS[lvl];
+    document.getElementById("opResetSchool").innerHTML = list.map(s =>
+      `<option value="${s.noUrut}">${s.noUrut}. ${s.namaPangkalan}</option>`
+    ).join("");
+  }
+
+  async function saveOperatorSettings() {
+    const btn = document.getElementById("btnSaveOpSettings");
+    btn.disabled = true;
+    btn.textContent = "⏳ Menyimpan...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "updateSettings",
+          token: operatorToken,
+          settings: {
+            statusSD: document.getElementById("opStatusSD").value,
+            statusSMP: document.getElementById("opStatusSMP").value,
+            durasiSD: Number(document.getElementById("opDurasiSD").value || 15),
+            durasiSMP: Number(document.getElementById("opDurasiSMP").value || 15),
+            maxLeave: Number(document.getElementById("opMaxLeave").value)
+          }
+        })
+      });
+      const json = await res.json();
+      if (json.status === "ok") {
+        appState = json.data;
+        alert("✅ Pengaturan CBT berhasil disimpan!");
+      } else {
+        alert(json.message);
+      }
+    } catch (e) {
+      alert("Gagal menyimpan pengaturan.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "💾 SIMPAN PENGATURAN";
+    }
+  }
+
+  async function resetOneParticipant() {
+    const lvl = document.getElementById("opResetLevel").value;
+    const schoolNo = document.getElementById("opResetSchool").value;
+    if (!confirm("Reset status pangkalan ini agar bisa mengerjakan ulang dari awal?")) return;
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "resetParticipant",
+          token: operatorToken,
+          level: lvl,
+          schoolNo: Number(schoolNo)
+        })
+      });
+      const json = await res.json();
+      if (json.status === "ok") {
+        appState = json.data;
+        alert("✅ Status pangkalan berhasil direset!");
+      }
+    } catch (e) {
+      alert("Gagal mereset pangkalan.");
+    }
+  }
+
+  function openResetAllModal() {
+    document.getElementById("resetPassInput").value = "";
+    document.getElementById("resetError").classList.add("hidden");
+    document.getElementById("resetAllModal").classList.remove("hidden");
+  }
+
+  async function submitResetAllResults() {
+    const resetPassword = document.getElementById("resetPassInput").value.trim();
+    const errEl = document.getElementById("resetError");
+    const btn = document.getElementById("btnSubmitReset");
+
+    if (resetPassword !== "reset2026") {
+      errEl.textContent = "Password reset salah!";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Mereset...";
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "resetAllResults",
+          token: operatorToken,
+          resetPassword
+        })
+      });
+      const json = await res.json();
+      if (json.status === "ok") {
+        appState = json.data;
+        document.getElementById("resetAllModal").classList.add("hidden");
+        renderKlasemenTable();
+        alert("✅ Seluruh hasil CBT berhasil direset!");
+      } else {
+        errEl.textContent = json.message;
+        errEl.classList.remove("hidden");
+      }
+    } catch (e) {
+      errEl.textContent = "Gagal mereset data.";
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Reset";
+    }
+  }
+</script>
+</body>
+</html>
